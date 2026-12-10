@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>Inscrições FPTM — Ala de Nun'Álvares de Gondomar</title>
+<style>
+  :root{
+    --bg:#eef3ee;
+    --surface:#ffffff;
+    --surface-2:#e4ece3;
+    --ink:#16211c;
+    --ink-soft:#4b5850;
+    --muted:#75837a;
+    --line:#d7e0d5;
+    --accent:#cf3f26;      /* torneio aberto — borracha vermelha */
+    --accent-ink:#ffffff;
+    --accent2:#1f6f4a;     /* campeonato nacional — verde de mesa */
+    --accent2-ink:#ffffff;
+    --shadow: 0 1px 2px rgba(22,33,28,.06), 0 8px 24px -12px rgba(22,33,28,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#10160f; --surface:#182019; --surface-2:#1f2921; --ink:#eef3ee;
+      --ink-soft:#c3cdc2; --muted:#8a9891; --line:#2b362d;
+      --accent:#ff6a48; --accent-ink:#1a0d08; --accent2:#49c98a; --accent2-ink:#06170e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 28px -12px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#10160f; --surface:#182019; --surface-2:#1f2921; --ink:#eef3ee;
+    --ink-soft:#c3cdc2; --muted:#8a9891; --line:#2b362d;
+    --accent:#ff6a48; --accent-ink:#1a0d08; --accent2:#49c98a; --accent2-ink:#06170e;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 28px -12px rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    margin:0; padding:0 0 60px;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:28px 16px 0; }
+
+  .eyebrow{
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.72rem;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--accent);
+    font-weight:600; margin:0 0 10px;
+  }
+  .cabecalho-ala{ display:flex; align-items:center; gap:14px; }
+  .cabecalho-ala img{ width:44px; height:44px; flex:none; }
+  .cabecalho-ala .eyebrow{ margin:0; }
+  h1{
+    font-family:"Fraunces", Georgia, serif;
+    font-size:clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem);
+    font-weight:600; letter-spacing:-0.01em; line-height:1.08; margin:0 0 10px;
+  }
+  .lede{ font-size:1.15rem; color:var(--ink-soft); max-width:62ch; line-height:1.5; margin:0; }
+
+  nav{
+    display:flex; gap:6px; margin:22px 0 26px; border-bottom:1px solid var(--line);
+  }
+  nav button{
+    appearance:none; border:none; background:none; cursor:pointer;
+    font-family:"IBM Plex Sans", sans-serif; font-size:.88rem; font-weight:600;
+    color:var(--muted); padding:10px 4px; margin-right:22px; border-bottom:2px solid transparent;
+  }
+  nav button.ativo{ color:var(--ink); border-bottom-color:var(--accent); }
+
+  .aba{ display:none; }
+  .aba.ativa{ display:block; }
+
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin:0 0 20px;
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.78rem; color:var(--muted);
+  }
+  .meta-row strong{ color:var(--ink-soft); font-weight:600; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  @media (min-width:1040px){ .grid{ grid-template-columns:repeat(5, 1fr); } }
+
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:14px 13px 15px; box-shadow:var(--shadow); display:flex; flex-direction:column;
+    gap:9px; min-height:150px; cursor:pointer; transition:transform .15s ease;
+  }
+  .card:hover{ transform:translateY(-2px); }
+  .card:focus-visible{ outline:2px solid var(--accent2); outline-offset:2px; }
+
+  .pill{
+    align-self:flex-start; font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-size:.64rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    padding:3px 8px; border-radius:6px;
+  }
+  .pill.aberto{ background:var(--accent); color:var(--accent-ink); }
+  .pill.nacional{ background:var(--accent2); color:var(--accent2-ink); }
+  .pill.distrital{ background:#2d6a4f; color:#fff; }
+  .pill.treinador-ok{ background:var(--surface-2); color:var(--ink-soft); }
+  .pill.treinador-nao{ background:#f5a623; color:#2a1c00; }
+  .pill.fecho-info{ background:var(--surface-2); color:var(--ink-soft); }
+  .pill.encerrado{ background:#d63031; color:#fff; }
+
+  .card.sem-treinador, .cartao.sem-treinador{ background:rgba(245,166,35,.16); border:1px solid rgba(245,166,35,.55); }
+  .card.encerrado, .cartao.encerrado{ background:rgba(214,48,49,.18); border:1px solid rgba(214,48,49,.6); }
+
+  .date{
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums;
+    font-size:.78rem; font-weight:600; color:var(--ink);
+  }
+  .name{ font-family:"Fraunces", Georgia, serif; font-size:.96rem; font-weight:560; line-height:1.22; flex:1; }
+
+  .empty{ grid-column:1/-1; text-align:center; color:var(--muted); padding:40px 0; font-family:"IBM Plex Mono", monospace; font-size:.85rem; }
+
+  #detailView{ max-width:640px; }
+  .back{
+    appearance:none; border:none; background:none; cursor:pointer; color:var(--accent2);
+    font-family:"IBM Plex Sans", sans-serif; font-size:.85rem; font-weight:600; padding:0; margin-bottom:18px;
+  }
+  #detName{ font-family:"Fraunces", Georgia, serif; font-size:clamp(1.3rem, 1rem + 1.2vw, 1.8rem); font-weight:600; margin:8px 0 24px; }
+  .detLabel{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
+  .esc-lista{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .esc-opcao{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    border:1px solid var(--line); border-radius:10px; padding:11px 14px; cursor:pointer;
+    background:var(--surface); font-size:.92rem; color:var(--ink-soft);
+  }
+  .esc-opcao input{ width:16px; height:16px; accent-color:var(--accent); flex:none; margin-right:8px; }
+  .esc-opcao.selecionado{ border-color:var(--accent); background:var(--surface-2); color:var(--ink); font-weight:600; }
+  .esc-opcao .preco{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-weight:700; }
+  .detResumo{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.85rem; color:var(--ink-soft); margin:0 0 14px; text-align:right; font-weight:700; }
+  .detAviso{ font-size:.8rem; color:var(--muted); line-height:1.5; background:var(--surface-2); border-radius:10px; padding:12px 14px; }
+  input[type=text], input[type=password], input[type=number], input[type=date], select, textarea{
+    width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:10px;
+    background:var(--surface); color:var(--ink); font-size:.95rem; font-family:"IBM Plex Sans", sans-serif;
+  }
+  textarea{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.85rem; resize:vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible{ outline:2px solid var(--accent2); outline-offset:1px; }
+  .btn-gravar, button.principal{
+    appearance:none; border:none; width:100%; margin-top:22px;
+    background:var(--accent); color:var(--accent-ink); font-family:"IBM Plex Sans", sans-serif;
+    font-size:.95rem; font-weight:600; padding:13px; border-radius:10px; cursor:pointer;
+  }
+  .btn-gravar:hover, button.principal:hover{ filter:brightness(1.06); }
+  button.principal:disabled{ opacity:.5; cursor:not-allowed; }
+  button.secundario, a.secundario{
+    appearance:none; width:100%; background:var(--surface); color:var(--ink-soft);
+    border:1px solid var(--line); padding:11px; border-radius:10px; font-size:.9rem; cursor:pointer; margin-top:8px;
+    display:block; box-sizing:border-box; text-align:center; text-decoration:none; font-family:"IBM Plex Sans", sans-serif;
+  }
+  a.secundario:hover{ filter:brightness(1.03); }
+  .msg-ok, .aviso.sucesso{ color:var(--accent2); font-size:.85rem; margin:10px 0 0; font-weight:600; }
+  .msg-erro, .aviso.erro{ color:var(--accent); font-size:.85rem; margin:10px 0 0; font-weight:600; }
+  .aviso.info{ color:var(--ink-soft); font-size:.85rem; margin:10px 0 0; }
+  .aviso{ padding:10px 12px; border-radius:8px; background:var(--surface-2); margin-top:10px; }
+
+  .aviso-fixo{
+    position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+    z-index:50; max-width:calc(100% - 32px); padding:12px 18px; border-radius:10px;
+    background:var(--accent2); color:var(--accent2-ink); font-weight:600; font-size:.9rem;
+    box-shadow:var(--shadow);
+  }
+  .aviso-fixo.erro{ background:var(--accent); color:var(--accent-ink); }
+  button.principal:disabled{ opacity:.6; cursor:wait; }
+
+  /* ---------- votação dos treinadores ---------- */
+  .vot-quem{ display:flex; flex-wrap:wrap; gap:8px; }
+  .vot-quem button{ appearance:none; cursor:pointer; font-family:"IBM Plex Sans", sans-serif; font-size:.9rem; font-weight:600; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); }
+  .vot-quem button.ativo{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .vot-topo{ display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+  .vot-info{ flex:1 1 230px; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .vot-botoes{ display:flex; gap:6px; flex:none; }
+  .vot-botoes button{ appearance:none; cursor:pointer; font-family:"IBM Plex Sans", sans-serif; font-size:.9rem; font-weight:600; min-width:64px; padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); }
+  .vot-botoes button:disabled{ opacity:.45; cursor:not-allowed; }
+  .vot-botoes button.vot-sim.ativo{ background:var(--accent2); color:var(--accent2-ink); border-color:var(--accent2); }
+  .vot-botoes button.vot-nao.ativo{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .vot-nomes{ display:flex; flex-direction:column; gap:3px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:.86rem; color:var(--ink-soft); }
+  .vot-nomes strong{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.78rem; margin-right:4px; }
+  .vot-t-sim{ color:var(--accent2); }
+  .vot-t-nao{ color:var(--accent); }
+
+  /* ---------- admin ---------- */
+  .cartao{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:var(--shadow); }
+  .cartao h3{ margin:0 0 4px; font-family:"Fraunces", Georgia, serif; font-size:1.05rem; }
+  .pequeno{ font-size:.8rem; color:var(--muted); }
+  label{ display:block; font-size:.82rem; font-weight:600; margin:12px 0 4px; color:var(--ink-soft); }
+  .admin-linha{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .admin-linha label{ margin:4px 0 2px; }
+  .cartao-torneio{ padding-top:14px; }
+  .cartao-cabecalho{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  .etiqueta{ display:inline-block; font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:20px; }
+  .etiqueta-aberto{ background:var(--accent); color:var(--accent-ink); }
+  .etiqueta-nacional{ background:var(--accent2); color:var(--accent2-ink); }
+  .etiqueta-distrital{ background:#2d6a4f; color:#fff; }
+  .data-prova{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.8rem; color:var(--muted); font-weight:600; white-space:nowrap; }
+  .secao-escaloes{ background:var(--surface-2); border-radius:10px; padding:10px 12px 4px; margin-top:12px; }
+  .linha-escalao{ display:flex; gap:8px; align-items:flex-end; margin-bottom:10px; }
+  .linha-escalao .campo-escalao{ flex:2; min-width:0; }
+  .linha-escalao .campo-preco{ flex:1; min-width:0; }
+  .linha-escalao label{ margin:0 0 4px; font-size:.72rem; color:var(--muted); }
+  .precos-grid{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px; }
+  .precos-grid .campo-preco-esc{ flex:0 1 130px; min-width:110px; }
+  .precos-grid .campo-preco-esc label{ display:block; margin:0 0 4px; font-size:.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .precos-grid input{ width:100%; }
+  .switch{ display:flex; align-items:center; gap:8px; margin-top:12px; font-size:.88rem; }
+  .coletivas-linha{ display:flex; align-items:center; gap:8px; margin:6px 0; font-size:.88rem; }
+  .coletivas-linha label{ flex:1; margin:0; }
+  .coletivas-linha input[type="number"]{ width:90px; }
+  .rodape-cartao{ display:flex; gap:8px; margin-top:12px; }
+  .rodape-cartao button{ flex:1; margin-top:0; }
+  table{ width:100%; border-collapse:collapse; font-size:.82rem; }
+  table th, table td{ text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  .carregando{ text-align:center; padding:30px; color:var(--muted); font-size:.85rem; }
+  hr{ border:none; border-top:1px solid var(--line); margin:14px 0; }
+
+  footer{ margin-top:34px; padding-top:18px; border-top:1px solid var(--line); font-size:.78rem; color:var(--muted); }
+  footer a{ color:inherit; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+</head>
+<body>
+
+<div class="wrap">
+  <div class="cabecalho-ala">
+    <!-- LOGÓTIPO: cola aqui, por cima desta linha <img>, a linha <img src="data:image/png;base64,..."> do teu Index.html atual -->
+    <img src="" alt="Símbolo da Ala de Gondomar">
+    <p class="eyebrow">Ala de Nun'Álvares de Gondomar · Ténis de Mesa</p>
+  </div>
+  <h1>Inscrições — Torneios e Campeonatos FPTM</h1>
+  <p class="lede" style="font-size:1.4rem;">Escolhe a prova, indica o teu nome e o(s) escalão(ões). Fica gravado no ficheiro central da Ala — não é preciso reinscrever, voltar a gravar com o mesmo nome corrige a inscrição. Para cancelar o registo, entra na inscrição, retira os piscos dos escalões e grava.</p>
+
+  <nav>
+    <button id="btnNavInscricao" class="ativo" onclick="mudarAba('inscricao')">Inscrição</button>
+    <button id="btnNavConsulta" onclick="mudarAba('consulta')">As minhas inscrições</button>
+    <button id="btnNavVotacao" onclick="mudarAba('votacao')">Votação treinadores</button>
+    <button id="btnNavAdmin" onclick="mudarAba('admin')">Área reservada</button>
+  </nav>
+
+  <!-- ===================== ABA: INSCRIÇÃO ===================== -->
+  <section id="aba-inscricao" class="aba ativa">
+
+    <section id="listView">
+      <div class="cartao" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Consultar inscritos por prova</h3>
+        <select id="consultaProvaSelectPublica" onchange="mostrarInscritosConsultaPublica()">
+          <option value="">— escolhe uma prova —</option>
+        </select>
+        <div id="resultadoConsultaInscritosPublica"></div>
+      </div>
+
+      <div class="meta-row"><span id="resumoLista">A carregar provas…</span></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>Sem provas abertas para inscrição de momento.</div>
+    </section>
+
+    <section id="detailView" hidden>
+      <button class="back" onclick="voltarLista()">← Voltar à lista</button>
+      <span class="pill" id="detPill"></span>
+      <span class="pill" id="detCategoriaPontos" style="margin-left:8px; background:var(--surface-2); color:var(--ink-soft);" hidden></span>
+      <span class="pill" id="detTreinador" style="margin-left:8px;"></span>
+      <span class="pill encerrado" id="detEncerrado" style="margin-left:8px;" hidden>Inscrições encerradas</span>
+      <div class="date" id="detDate" style="margin-top:10px;"></div>
+      <div class="pequeno" id="detFecho" style="margin:2px 0 0; color:var(--muted);"></div>
+      <h2 id="detName"></h2>
+
+      <div id="detRegulamentoWrap"></div>
+
+      <div id="detPagamentoWrap"></div>
+
+      <div id="avisoEncerradoDet"></div>
+
+      <p class="detLabel">Nome completo do atleta</p>
+      <input type="text" id="detNome" placeholder="Nome e apelido" list="listaAtletas" autocomplete="off" oninput="aoMudarNomeDet()">
+      <div id="avisoNomeInvalidoDet"></div>
+      <div id="avisoExistenteDet"></div>
+
+      <div id="detEscaloesWrap" style="margin-top:22px;">
+        <p class="detLabel">Escolhe até 2 escalões</p>
+        <div id="detEscaloes" class="esc-lista"></div>
+        <p class="detResumo" id="detResumo"></p>
+      </div>
+
+      <button class="btn-gravar" id="btnGravarDet" onclick="gravarInscricaoDet()" disabled>Gravar inscrição</button>
+      <div id="detMsg"></div>
+    </section>
+
+  </section>
+
+  <!-- ===================== ABA: CONSULTA (pesquisa por nome) ===================== -->
+  <section id="aba-consulta" class="aba">
+    <p class="lede" style="margin-top:0;">Escreve o nome do atleta para veres em que torneios e campeonatos já está inscrito.</p>
+
+    <p class="detLabel">Nome completo do atleta</p>
+    <input type="text" id="inpNomeConsulta" placeholder="Nome e apelido" list="listaAtletas" autocomplete="off" oninput="aoMudarNomeConsulta()">
+
+    <div id="resultadosConsulta" style="margin-top:22px;"></div>
+  </section>
+
+  <!-- ===================== ABA: VOTAÇÃO DOS TREINADORES ===================== -->
+  <section id="aba-votacao" class="aba">
+    <p class="lede" style="margin-top:0;">Torneios ainda sem treinador atribuído. Cada treinador vota se a Ala deve ir. Por baixo de cada torneio vê-se quem votou Sim, quem votou Não e quem falta.</p>
+
+    <div class="cartao" style="margin-top:16px;">
+      <p class="detLabel" style="margin-bottom:8px;">Quem está a votar?</p>
+      <div class="vot-quem" id="votQuem"></div>
+    </div>
+
+    <div id="votEstado" class="pequeno" style="margin:0 4px 10px;">A carregar…</div>
+    <div id="votLista"></div>
+  </section>
+
+  <!-- ===================== ABA: ADMIN ===================== -->
+  <section id="aba-admin" class="aba">
+
+    <div class="cartao" id="cartaoLoginAdmin">
+      <label>Chave de acesso</label>
+      <input type="password" id="inpChaveAdmin" placeholder="Chave de administração">
+      <button class="principal" onclick="loginAdmin()">Entrar</button>
+      <div id="avisoLoginAdmin"></div>
+    </div>
+
+    <div id="painelAdmin" style="display:none;">
+
+      <div class="cartao">
+        <h3>Importar do calendário FPTM (Teamup)</h3>
+        <p class="pequeno">Vai buscar novos torneios abertos e campeonatos nacionais ao <a href="https://teamup.com/ksqhxoxoai9otyo2xe" target="_blank">calendário oficial da FPTM</a>. Os escalões de cada prova vêm detetados automaticamente do próprio calendário; o preço define-se sempre aqui manualmente.</p>
+        <button class="principal" onclick="importarTeamup()">Importar novidades</button>
+        <div id="resultadoImportacao"></div>
+        <hr>
+        <p class="pequeno">Provas Individuais do calendário distrital da Associação de Ténis de Mesa do Porto (ATMP) 2026/2027 — entram fechadas, só falta definires o preço e abrires. As datas "a indicar" ficam em branco para preencheres depois.</p>
+        <button class="secundario" onclick="importarATMP()">Importar provas distritais ATMP (individuais)</button>
+        <div id="resultadoImportacaoATMP"></div>
+        <hr>
+        <p class="pequeno">Provas que já importaste antes desta deteção automática existir podem ainda não ter escalões — usa este botão para os preencher, sem apagar os que já corrigiste à mão.</p>
+        <button class="secundario" onclick="redetetarEscaloes()">Redetetar escalões nas provas existentes</button>
+        <div id="resultadoRedetecao"></div>
+      </div>
+
+      <div class="cartao">
+        <h3>Adicionar prova manualmente</h3>
+        <button class="secundario" onclick="novoTorneioEmBranco()">+ Nova prova</button>
+      </div>
+
+      <div class="cartao">
+        <h3>Atualizar preços em lote</h3>
+        <p class="pequeno">Uma linha por prova, formato <code>Nome do torneio: preço</code>. Exemplo:<br><code>Open D'Ouro: 10€</code><br><code>Taça de Portugal: 8€</code></p>
+        <textarea id="txtPrecosLote" rows="5" placeholder="Open D'Ouro: 10€&#10;Taça de Portugal: 8€"></textarea>
+        <button class="principal" onclick="atualizarPrecosLote()">Atualizar preços</button>
+        <div id="resultadoPrecosLote"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin:20px 4px 8px; flex-wrap:wrap;">
+        <h3 style="margin:0; font-family:'Fraunces', Georgia, serif;">Torneios e campeonatos</h3>
+        <button class="secundario" style="margin:0; width:auto;" onclick="ordenarTorneiosAdmin()">Ordenar por data</button>
+      </div>
+      <p class="pequeno" style="margin:0 4px 10px;">A folha organiza-se sozinha por data ao importar ou gravar uma prova — este botão é só para quando precisares de forçar isso na hora.</p>
+      <div id="listaTorneiosAdmin" class="carregando">A carregar…</div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin:20px 4px 8px; flex-wrap:wrap;">
+        <h3 style="margin:0; font-family:'Fraunces', Georgia, serif;">Inscrições recebidas</h3>
+        <button class="secundario" style="margin:0; width:auto;" onclick="ordenarInscricoesAdmin()">Ordenar por torneio</button>
+      </div>
+      <p class="pequeno" style="margin:0 4px 10px;">Organiza as inscrições pela data do torneio (o mais próximo primeiro, e por nome dentro do mesmo torneio), para veres pela ordem certa o que falta inscrever no site da FPTM.</p>
+      <div id="resultadoOrdenarInscricoes"></div>
+      <div id="listaInscricoesAdmin" class="carregando">A carregar…</div>
+
+    </div>
+
+  </section>
+
+  <!-- Sugestões de nomes (folha "Atletas") para os campos de nome acima -->
+  <datalist id="listaAtletas"></datalist>
+
+  <div id="avisoFixo" class="aviso-fixo" role="status" aria-live="polite" hidden></div>
+
+  <footer>Ala de Nun'Álvares de Gondomar — dados geridos na Google Sheet central. Fonte das provas: calendário oficial FPTM.</footer>
+</div>
+
+<script>
+  // =============== camada de comunicação com o servidor ===============
+  // Voltámos a usar google.script.run (o mecanismo próprio do Apps Script
+  // para isto) — as tentativas com fetch() direto ao /exec falharam por
+  // causa de redirecionamentos internos do próprio Apps Script, entre
+  // domínios diferentes, que a Google não deixa contornar por fetch().
+  // Para nunca mais ficar preso em silêncio como antes, cada chamada tem
+  // um limite de 15 segundos: se não responder nesse tempo, mostra um erro
+  // em vez de ficar para sempre em "A carregar...".
+  function chamarServidor(nomeFuncao, argumentos, aoResolver, aoFalhar, timeoutMs) {
+    var respondeu = false;
+    timeoutMs = timeoutMs || 30000;
+    var temporizador = setTimeout(function () {
+      if (respondeu) return;
+      respondeu = true;
+      aoFalhar({ message: 'O servidor não respondeu em ' + Math.round(timeoutMs / 1000) + ' segundos. Tenta atualizar a página (Ctrl+Shift+R). Se persistir, verifica em chrome://settings/cookies se os cookies de terceiros para *.google.com e *.googleusercontent.com não estão bloqueados.' });
+    }, timeoutMs);
+
+    var chamada = google.script.run
+      .withSuccessHandler(function (resultado) {
+        if (respondeu) return;
+        respondeu = true;
+        clearTimeout(temporizador);
+        aoResolver(resultado);
+      })
+      .withFailureHandler(function (erro) {
+        if (respondeu) return;
+        respondeu = true;
+        clearTimeout(temporizador);
+        aoFalhar({ message: erro.message });
+      });
+    chamada[nomeFuncao].apply(chamada, argumentos || []);
+  }
+
+  function mudarAba(nome) {
+    document.getElementById('aba-inscricao').classList.toggle('ativa', nome === 'inscricao');
+    document.getElementById('aba-consulta').classList.toggle('ativa', nome === 'consulta');
+    document.getElementById('aba-admin').classList.toggle('ativa', nome === 'admin');
+    document.getElementById('btnNavInscricao').classList.toggle('ativo', nome === 'inscricao');
+    document.getElementById('btnNavConsulta').classList.toggle('ativo', nome === 'consulta');
+    document.getElementById('btnNavAdmin').classList.toggle('ativo', nome === 'admin');
+    document.getElementById('aba-votacao').classList.toggle('ativa', nome === 'votacao');
+    document.getElementById('btnNavVotacao').classList.toggle('ativo', nome === 'votacao');
+    if (nome === 'votacao') carregarVotacao();
+  }
+
+  // =============== público: pesquisa "as minhas inscrições" ===============
+  var timeoutNomeConsulta = null;
+  function aoMudarNomeConsulta() {
+    clearTimeout(timeoutNomeConsulta);
+    timeoutNomeConsulta = setTimeout(pesquisarInscricoes, 500);
+  }
+
+  function pesquisarInscricoes() {
+    var nome = document.getElementById('inpNomeConsulta').value.trim();
+    var cont = document.getElementById('resultadosConsulta');
+    if (!nome || nome.indexOf(' ') === -1) {
+      cont.innerHTML = '';
+      return;
+    }
+    cont.innerHTML = '<p class="pequeno">A procurar…</p>';
+    chamarServidor('getInscricoesPorNome', [nome], function (lista) {
+      desenharResultadosConsulta(lista || []);
+    }, function (erro) {
+      cont.innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function desenharResultadosConsulta(lista) {
+    var cont = document.getElementById('resultadosConsulta');
+    if (!lista.length) {
+      cont.innerHTML = '<div class="empty">Não encontrámos nenhuma inscrição com esse nome.</div>';
+      return;
+    }
+    cont.innerHTML = '<p class="pequeno"><strong>' + lista.length + '</strong> inscrição(ões) encontrada(s):</p>' +
+      lista.map(function (r) {
+        var dataProva = r.dataFimTorneio && r.dataFimTorneio !== r.dataTorneio
+          ? r.dataTorneio + ' – ' + r.dataFimTorneio
+          : (r.dataTorneio || 'Data por confirmar');
+        return '<div class="cartao' + (r.treinador ? '' : ' sem-treinador') + (r.encerrado ? ' encerrado' : '') + '">' +
+          '<h3 style="margin-top:0;">' + r.torneio + '</h3>' +
+          '<span class="pill ' + (r.treinador ? 'treinador-ok' : 'treinador-nao') + '">' + (r.treinador ? 'Treinador atribuído' : 'Sem treinador') + '</span>' +
+          (r.encerrado ? ' <span class="pill encerrado">Inscrições encerradas</span>' : '') +
+          '<p class="pequeno" style="margin:8px 0 4px;">Data da prova: <strong>' + dataProva + '</strong></p>' +
+          (r.fecho ? '<p class="pequeno" style="margin:4px 0; color:var(--muted);">Fecho das inscrições: ' + r.fecho + '</p>' : '') +
+          '<p class="pequeno" style="margin:4px 0;">Atleta: <strong>' + r.nome + '</strong></p>' +
+          '<p class="pequeno" style="margin:4px 0;">Escalão(ões): ' + (r.escaloes.join(', ') || '—') + '</p>' +
+          '<p class="pequeno" style="margin:4px 0;">Preço: ' + (r.precos.join(', ') || '—') + ' · Total: ' + r.total + '€</p>' +
+          '<p class="pequeno" style="margin:4px 0; color:var(--muted);">Inscrito em ' + r.timestamp + '</p>' +
+          (r.regulamento ? '<a class="secundario" style="margin-top:8px;" href="' + r.regulamento + '" target="_blank" rel="noopener">📄 Ver regulamento (PDF)</a>' : '') +
+        '</div>';
+      }).join('');
+  }
+
+  // =============== público: lista + detalhe ===============
+  var TORNEIOS = [];
+  var provaAtual = null;
+  var escolhidos = [];
+  var inscricaoExistente = null;
+
+  function categoriaClasse(cat) { return /distrital/i.test(cat || '') ? 'distrital' : (/nacional/i.test(cat || '') ? 'nacional' : 'aberto'); }
+  function categoriaTexto(cat) { return /distrital/i.test(cat || '') ? 'Prova Distrital' : (/nacional/i.test(cat || '') ? 'Campeonato Nacional' : 'Torneio Aberto'); }
+  function intervaloData(t) {
+    if (t.dataFim && t.dataFim !== t.data) return t.data + ' – ' + t.dataFim;
+    return t.data || '';
+  }
+
+  function carregarTorneios() {
+    chamarServidor('getTorneiosAbertos', [], function (lista) {
+      TORNEIOS = lista || [];
+      desenharLista();
+      desenharDropdownConsultaPublica();
+    }, function (erro) {
+      document.getElementById('resumoLista').textContent = 'Erro a carregar: ' + erro.message;
+    });
+  }
+
+  // Refaz as opções do dropdown "Consultar inscritos por prova" (aba
+  // pública "Inscrição") a partir das provas abertas atuais — mantém a
+  // prova escolhida, se ainda existir.
+  function desenharDropdownConsultaPublica() {
+    var sel = document.getElementById('consultaProvaSelectPublica');
+    if (!sel) return;
+    var atual = sel.value;
+    sel.innerHTML = '<option value="">— escolhe uma prova —</option>' +
+      TORNEIOS.map(function (t) {
+        return '<option value="' + String(t.nome).replace(/"/g, '&quot;') + '">' + t.nome + '</option>';
+      }).join('');
+    if (atual && TORNEIOS.some(function (t) { return String(t.nome) === atual; })) sel.value = atual;
+  }
+
+  // Mostra os atletas inscritos na prova escolhida — visível a qualquer
+  // pessoa, sem precisar de chave de admin. Só consulta, não altera nada.
+  function mostrarInscritosConsultaPublica() {
+    var sel = document.getElementById('consultaProvaSelectPublica');
+    var cont = document.getElementById('resultadoConsultaInscritosPublica');
+    var nomeProva = sel.value;
+    if (!nomeProva) { cont.innerHTML = ''; return; }
+    cont.innerHTML = '<p class="pequeno">A procurar…</p>';
+    chamarServidor('getInscritosPorTorneio', [nomeProva], function (lista) {
+      if (!lista.length) { cont.innerHTML = '<p class="pequeno">Sem inscrições nesta prova.</p>'; return; }
+      cont.innerHTML = '<p class="pequeno" style="margin-top:10px;"><strong>' + lista.length + '</strong> atleta(s) inscrito(s):</p>' +
+        '<ul style="margin:6px 0 0; padding-left:20px;">' +
+          lista.map(function (r) { return '<li class="pequeno">' + r.nome + ' — ' + (r.escaloes || '—') + '</li>'; }).join('') +
+        '</ul>';
+    }, function (erro) {
+      cont.innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function desenharLista() {
+    var grid = document.getElementById('grid');
+    document.getElementById('resumoLista').innerHTML = '<strong>' + TORNEIOS.length + '</strong> prova(s) aberta(s) para inscrição';
+    if (!TORNEIOS.length) {
+      grid.innerHTML = '';
+      document.getElementById('empty').hidden = false;
+      return;
+    }
+    document.getElementById('empty').hidden = true;
+    grid.innerHTML = TORNEIOS.map(function (t, i) {
+      var cc = categoriaClasse(t.categoria);
+      var classes = 'card' + (t.treinador ? '' : ' sem-treinador') + (t.encerrado ? ' encerrado' : '');
+      return '<div class="' + classes + '" role="button" tabindex="0" onclick="abrirProva(' + i + ')" onkeydown="if(event.key===\'Enter\')abrirProva(' + i + ')">' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+          '<span class="pill ' + cc + '">' + categoriaTexto(t.categoria) + '</span>' +
+          (t.categoriaPontos ? '<span class="pill" style="background:var(--surface-2); color:var(--ink-soft);">Categoria ' + t.categoriaPontos + '</span>' : '') +
+          '<span class="pill ' + (t.treinador ? 'treinador-ok' : 'treinador-nao') + '">' + (t.treinador ? 'Treinador atribuído' : 'Sem treinador') + '</span>' +
+          (t.encerrado ? '<span class="pill encerrado">Inscrições encerradas</span>' : '') +
+        '</div>' +
+        '<div class="date">' + intervaloData(t) + '</div>' +
+        '<div class="name">' + t.nome + ' <span style="font-family:\'IBM Plex Sans\',sans-serif; font-weight:500; font-size:.78rem; color:var(--muted);">— ' + categoriaTexto(t.categoria) + '</span></div>' +
+        (t.fecho ? '<div class="pequeno" style="margin:0; color:var(--muted);">Fecho das inscrições: ' + t.fecho + '</div>' : '') +
+        (t.regulamento ? '<a href="' + t.regulamento + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="pill" style="background:var(--accent2); color:var(--accent2-ink); text-decoration:none; margin-top:2px;">📄 Regulamento (PDF)</a>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function abrirProva(i) {
+    provaAtual = TORNEIOS[i];
+    escolhidos = [];
+    inscricaoExistente = null;
+
+    document.getElementById('listView').hidden = true;
+    document.getElementById('detailView').hidden = false;
+    document.getElementById('detNome').value = '';
+    document.getElementById('detMsg').innerHTML = '';
+    document.getElementById('avisoExistenteDet').innerHTML = '';
+
+    var pillEl = document.getElementById('detPill');
+    var cc = categoriaClasse(provaAtual.categoria);
+    pillEl.textContent = categoriaTexto(provaAtual.categoria);
+    pillEl.className = 'pill ' + cc;
+
+    var elCP = document.getElementById('detCategoriaPontos');
+    if (provaAtual.categoriaPontos) {
+      elCP.textContent = 'Categoria ' + provaAtual.categoriaPontos;
+      elCP.hidden = false;
+    } else {
+      elCP.hidden = true;
+    }
+
+    var elTr = document.getElementById('detTreinador');
+    elTr.textContent = provaAtual.treinador ? 'Treinador atribuído' : 'Sem treinador';
+    elTr.className = 'pill ' + (provaAtual.treinador ? 'treinador-ok' : 'treinador-nao');
+
+    document.getElementById('detEncerrado').hidden = !provaAtual.encerrado;
+
+    document.getElementById('detDate').textContent = intervaloData(provaAtual);
+    document.getElementById('detFecho').textContent = provaAtual.fecho ? 'Fecho das inscrições: ' + provaAtual.fecho : '';
+    document.getElementById('detName').textContent = provaAtual.nome;
+
+    document.getElementById('detRegulamentoWrap').innerHTML = provaAtual.regulamento
+      ? '<a class="secundario" href="' + provaAtual.regulamento + '" target="_blank" rel="noopener">📄 Ver regulamento (PDF)</a>'
+      : '';
+
+    // Informação para facilitar o pagamento da prova ao clube organizador
+    // — só aparece o que estiver preenchido na folha Torneios.
+    var linhasPagamento = [];
+    if (provaAtual.valorColetivas) linhasPagamento.push('<strong>Valor coletivas:</strong> ' + provaAtual.valorColetivas);
+    if (provaAtual.nib) linhasPagamento.push('<strong>NIB para transferência:</strong> ' + provaAtual.nib);
+    if (Number(provaAtual.valorTotalInscricoes) > 0) linhasPagamento.push('<strong>Total das inscrições:</strong> ' + provaAtual.valorTotalInscricoes + '€');
+    document.getElementById('detPagamentoWrap').innerHTML = linhasPagamento.length
+      ? '<div class="cartao" style="margin-top:12px; padding:12px 14px;"><p class="pequeno" style="margin:0 0 4px; color:var(--muted);">Pagamento à prova</p>' +
+        linhasPagamento.map(function (l) { return '<p class="pequeno" style="margin:2px 0;">' + l + '</p>'; }).join('') +
+        '</div>'
+      : '';
+
+    var elAvisoEncerrado = document.getElementById('avisoEncerradoDet');
+    var nomeCampo = document.getElementById('detNome');
+    var btnGravar = document.getElementById('btnGravarDet');
+    if (provaAtual.encerrado) {
+      elAvisoEncerrado.innerHTML = '<div class="aviso erro">O prazo de inscrição para esta prova já terminou. Já não é possível inscrever ou corrigir atletas.</div>';
+      nomeCampo.disabled = true;
+      btnGravar.disabled = true;
+    } else {
+      elAvisoEncerrado.innerHTML = '';
+      nomeCampo.disabled = false;
+    }
+
+    desenharEscaloesDet();
+    window.scrollTo(0, 0);
+  }
+
+  function voltarLista() {
+    document.getElementById('detailView').hidden = true;
+    document.getElementById('listView').hidden = false;
+  }
+
+  var timeoutNomeDet = null;
+  function aoMudarNomeDet() {
+    clearTimeout(timeoutNomeDet);
+    timeoutNomeDet = setTimeout(verificarInscricaoExistenteDet, 500);
+  }
+
+  function verificarInscricaoExistenteDet() {
+    var nome = document.getElementById('detNome').value.trim();
+    if (!nome || nome.indexOf(' ') === -1 || !provaAtual) {
+      inscricaoExistente = null;
+      atualizarResumoDet();
+      return;
+    }
+    chamarServidor('getMinhaInscricao', [nome, provaAtual.nome], function (existente) {
+      inscricaoExistente = existente;
+      if (existente) {
+        escolhidos = existente.escaloes.slice();
+        document.getElementById('avisoExistenteDet').innerHTML =
+          '<div class="aviso info">Já existe uma inscrição tua nesta prova. Corrige abaixo e grava — não cria uma segunda inscrição.</div>';
+      } else {
+        document.getElementById('avisoExistenteDet').innerHTML = '';
+      }
+      desenharEscaloesDet();
+    }, function () { /* falha silenciosa aqui: não bloqueia a inscrição nova */ });
+  }
+
+  function desenharEscaloesDet() {
+    var cont = document.getElementById('detEscaloes');
+    var wrap = document.getElementById('detEscaloesWrap');
+    if (!provaAtual || !provaAtual.escaloes || !provaAtual.escaloes.length) {
+      wrap.innerHTML = '<p class="detAviso">Esta prova ainda não tem escalões definidos pela Ala. Tenta mais tarde.</p>';
+      document.getElementById('btnGravarDet').disabled = true;
+      return;
+    }
+    var bloqueado = provaAtual.encerrado;
+    cont.innerHTML = provaAtual.escaloes.map(function (esc) {
+      var marcado = escolhidos.indexOf(esc.nome) !== -1;
+      return '<label class="esc-opcao' + (marcado ? ' selecionado' : '') + '">' +
+        '<span><input type="checkbox" ' + (marcado ? 'checked' : '') + (bloqueado ? ' disabled' : '') + ' onchange="alternarEscalaoDet(\'' + esc.nome.replace(/'/g, "\\'") + '\')">' + esc.nome + '</span>' +
+        '<span class="preco">' + esc.preco.toFixed(2) + '€</span></label>';
+    }).join('');
+    atualizarResumoDet();
+  }
+
+  function alternarEscalaoDet(nomeEsc) {
+    var pos = escolhidos.indexOf(nomeEsc);
+    if (pos !== -1) {
+      escolhidos.splice(pos, 1);
+    } else if (escolhidos.length >= 2) {
+      alert('Só podes escolher até 2 escalões nesta prova.');
+    } else {
+      escolhidos.push(nomeEsc);
+    }
+    desenharEscaloesDet();
+  }
+
+  function atualizarResumoDet() {
+    var total = 0;
+    if (provaAtual && provaAtual.escaloes) {
+      escolhidos.forEach(function (nomeEsc) {
+        var esc = provaAtual.escaloes.filter(function (e) { return e.nome === nomeEsc; })[0];
+        if (esc) total += esc.preco;
+      });
+    }
+    // Sem escalões escolhidos numa inscrição já existente = desistência:
+    // ao gravar, a inscrição é retirada da folha em vez de dar erro.
+    var podeRetirar = escolhidos.length === 0 && !!inscricaoExistente;
+    document.getElementById('detResumo').textContent = podeRetirar
+      ? 'Sem escalões selecionados — ao gravar, a inscrição é retirada.'
+      : 'Total: ' + total.toFixed(2) + '€';
+
+    var nome = document.getElementById('detNome').value.trim();
+    var nomeCompleto = !!nome && nome.indexOf(' ') !== -1;
+    var nomeValido = nomeCompleto && nomeAtletaValido_(nome);
+    var bloqueado = provaAtual && provaAtual.encerrado;
+
+    document.getElementById('btnGravarDet').disabled = !!bloqueado || !nomeValido || !(escolhidos.length > 0 || podeRetirar);
+    document.getElementById('btnGravarDet').innerText = podeRetirar ? 'Retirar inscrição' : (inscricaoExistente ? 'Guardar alterações' : 'Gravar inscrição');
+
+    var elAvisoNome = document.getElementById('avisoNomeInvalidoDet');
+    if (elAvisoNome) {
+      elAvisoNome.innerHTML = (nomeCompleto && !nomeAtletaValido_(nome))
+        ? '<div class="aviso erro">Esse nome não está na lista de atletas da Ala. Escolhe um nome das sugestões.</div>'
+        : '';
+    }
+  }
+
+  function gravarInscricaoDet() {
+    var nome = document.getElementById('detNome').value.trim();
+    var msg = document.getElementById('detMsg');
+    if (!nome || nome.indexOf(' ') === -1) { msg.innerHTML = '<p class="msg-erro">Escreve o nome e apelido do atleta.</p>'; return; }
+    if (!nomeAtletaValido_(nome)) { msg.innerHTML = '<p class="msg-erro">Esse nome não está na lista de atletas da Ala.</p>'; return; }
+    var aRetirar = escolhidos.length === 0 && !!inscricaoExistente;
+    if (escolhidos.length === 0 && !aRetirar) { msg.innerHTML = '<p class="msg-erro">Escolhe pelo menos um escalão.</p>'; return; }
+
+    var btn = document.getElementById('btnGravarDet');
+    btn.disabled = true;
+    btn.innerText = aRetirar ? 'A retirar…' : 'A gravar…';
+
+    chamarServidor('guardarInscricao', [{ nomeAtleta: nome, torneioId: provaAtual.id, escaloesSelecionados: escolhidos }], function (res) {
+      if (res.removido) {
+        msg.innerHTML = '<p class="msg-ok">Inscrição retirada.</p>';
+        inscricaoExistente = null;
+        escolhidos = [];
+        desenharEscaloesDet();
+      } else {
+        msg.innerHTML = '<p class="msg-ok">' + (res.atualizado ? 'Inscrição corrigida' : 'Inscrição gravada') + ': ' + res.escaloes.join(', ') + ' — Total ' + res.total + '€</p>';
+        inscricaoExistente = res;
+      }
+      btn.disabled = false;
+      atualizarResumoDet();
+    }, function (erro) {
+      msg.innerHTML = '<p class="msg-erro">' + erro.message + '</p>';
+      btn.disabled = false;
+      atualizarResumoDet();
+    });
+  }
+
+  document.getElementById('detNome').addEventListener('input', atualizarResumoDet);
+
+  // =============== votação dos treinadores ===============
+  // Pública (sem chave): cada treinador escolhe o seu nome e vota Sim ou
+  // Não em cada torneio sem treinador. Todos veem os votos de todos.
+  var VOTACAO = { treinadores: [], provas: [] };
+  var votTreinador = '';
+  var votOcupado = {};
+
+  function escV(t) {
+    return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function carregarVotacao() {
+    chamarServidor('getVotacao', [], function (dados) {
+      VOTACAO = dados || { treinadores: [], provas: [] };
+      desenharVotacao('');
+    }, function (erro) {
+      document.getElementById('votEstado').innerHTML = '<div class="aviso erro">' + escV(erro.message) + '</div>';
+    });
+  }
+
+  function escolherTreinadorVot(i) {
+    votTreinador = VOTACAO.treinadores[i] || '';
+    desenharVotacao('');
+  }
+
+  function desenharVotacao(erro) {
+    document.getElementById('votQuem').innerHTML = VOTACAO.treinadores.map(function (nome, i) {
+      return '<button type="button" class="' + (votTreinador === nome ? 'ativo' : '') + '" aria-pressed="' + (votTreinador === nome) + '" onclick="escolherTreinadorVot(' + i + ')">' + escV(nome) + '</button>';
+    }).join('');
+
+    var estado = document.getElementById('votEstado');
+    if (erro) estado.innerHTML = '<div class="aviso erro">' + escV(erro) + '</div>';
+    else if (!VOTACAO.provas.length) estado.textContent = 'De momento não há torneios sem treinador para votar.';
+    else if (!votTreinador) estado.textContent = 'Escolhe o teu nome para poderes votar. ' + VOTACAO.provas.length + ' torneio(s) em votação.';
+    else estado.textContent = VOTACAO.provas.length + ' torneio(s) em votação. Tocar outra vez no mesmo botão retira o voto.';
+
+    document.getElementById('votLista').innerHTML = VOTACAO.provas.map(function (p, i) {
+      var datas = p.dataFim && p.dataFim !== p.data ? p.data + ' – ' + p.dataFim : (p.data || 'Data por confirmar');
+      var meu = !votTreinador ? '' : (p.sim.indexOf(votTreinador) !== -1 ? 'Sim' : (p.nao.indexOf(votTreinador) !== -1 ? 'Não' : ''));
+      var off = (!votTreinador || votOcupado[p.id]) ? ' disabled' : '';
+      var falta = VOTACAO.treinadores.filter(function (n) { return p.sim.indexOf(n) === -1 && p.nao.indexOf(n) === -1; });
+      return '<div class="cartao">' +
+        '<div class="vot-topo">' +
+          '<div class="vot-info">' +
+            '<div class="date">' + escV(datas) + '</div>' +
+            '<div class="name">' + escV(p.nome) + '</div>' +
+            '<div class="pequeno">' + escV(p.categoria || 'Torneio') + (p.categoriaPontos ? ' · Categoria ' + escV(p.categoriaPontos) : '') + (p.local ? ' · ' + escV(p.local) : '') + (p.fecho ? ' · Fecho das inscrições ' + escV(p.fecho) : '') + '</div>' +
+          '</div>' +
+          '<div class="vot-botoes">' +
+            '<button type="button" class="vot-sim' + (meu === 'Sim' ? ' ativo' : '') + '" aria-pressed="' + (meu === 'Sim') + '" onclick="votarTorneio(' + i + ',\'Sim\')"' + off + '>Sim</button>' +
+            '<button type="button" class="vot-nao' + (meu === 'Não' ? ' ativo' : '') + '" aria-pressed="' + (meu === 'Não') + '" onclick="votarTorneio(' + i + ',\'Não\')"' + off + '>Não</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vot-nomes">' +
+          '<div><strong class="vot-t-sim">Sim ' + p.sim.length + '</strong> ' + (p.sim.length ? escV(p.sim.join(', ')) : '—') + '</div>' +
+          '<div><strong class="vot-t-nao">Não ' + p.nao.length + '</strong> ' + (p.nao.length ? escV(p.nao.join(', ')) : '—') + '</div>' +
+          '<div><strong>Falta ' + falta.length + '</strong> ' + (falta.length ? escV(falta.join(', ')) : '—') + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function votarTorneio(i, voto) {
+    var p = VOTACAO.provas[i];
+    if (!p || !votTreinador || votOcupado[p.id]) return;
+    var atual = p.sim.indexOf(votTreinador) !== -1 ? 'Sim' : (p.nao.indexOf(votTreinador) !== -1 ? 'Não' : '');
+    var novo = atual === voto ? '' : voto; // tocar outra vez retira o voto
+    votOcupado[p.id] = true;
+    desenharVotacao('');
+    chamarServidor('guardarVoto', [votTreinador, p.id, novo], function (dados) {
+      votOcupado[p.id] = false;
+      VOTACAO = dados || VOTACAO;
+      desenharVotacao('');
+    }, function (erro) {
+      votOcupado[p.id] = false;
+      desenharVotacao(erro.message);
+    });
+  }
+
+  // =============== admin ===============
+  // Nota: o admin já não escolhe escalões por torneio — o atleta escolhe
+  // livremente entre todos os escalões da Ala (até 2); o admin define só
+  // o preço por escalão em cada prova.
+  var chaveAdmin = null;
+  var ULTIMA_GRAVACAO = null; // confirmação a mostrar depois de redesenhar a lista
+
+  function loginAdmin() {
+    var chave = document.getElementById('inpChaveAdmin').value.trim();
+    document.getElementById('avisoLoginAdmin').innerHTML = '<div class="aviso info">A verificar…</div>';
+    chamarServidor('adminLogin', [chave], function (ok) {
+      if (ok) {
+        chaveAdmin = chave;
+        document.getElementById('cartaoLoginAdmin').style.display = 'none';
+        document.getElementById('painelAdmin').style.display = 'block';
+        carregarTorneiosAdmin();
+        carregarInscricoesAdmin();
+      } else {
+        document.getElementById('avisoLoginAdmin').innerHTML = '<div class="aviso erro">Chave incorreta.</div>';
+      }
+    }, function (erro) {
+      document.getElementById('avisoLoginAdmin').innerHTML = '<div class="aviso erro">Erro do servidor: ' + erro.message + '</div>';
+    });
+  }
+
+  function importarTeamup() {
+    document.getElementById('resultadoImportacao').innerHTML = '<div class="aviso info">A importar…</div>';
+    chamarServidor('adminImportarTeamup', [chaveAdmin], function (res) {
+      document.getElementById('resultadoImportacao').innerHTML = '<div class="aviso sucesso">' + res.importados + ' prova(s) nova(s) importada(s).</div>';
+      carregarTorneiosAdmin();
+    }, function (erro) {
+      document.getElementById('resultadoImportacao').innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function importarATMP() {
+    document.getElementById('resultadoImportacaoATMP').innerHTML = '<div class="aviso info">A importar…</div>';
+    chamarServidor('adminImportarATMP', [chaveAdmin], function (res) {
+      document.getElementById('resultadoImportacaoATMP').innerHTML = '<div class="aviso sucesso">' + res.importados + ' prova(s) distrital(is) importada(s)' + (res.jaExistiam ? ' (' + res.jaExistiam + ' já existiam)' : '') + '.</div>';
+      carregarTorneiosAdmin();
+    }, function (erro) {
+      document.getElementById('resultadoImportacaoATMP').innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function redetetarEscaloes() {
+    document.getElementById('resultadoRedetecao').innerHTML = '<div class="aviso info">A verificar…</div>';
+    chamarServidor('adminRedetetarEscaloes', [chaveAdmin], function (res) {
+      document.getElementById('resultadoRedetecao').innerHTML = res.atualizadas.length
+        ? '<div class="aviso sucesso">Atualizado: ' + res.atualizadas.join(' · ') + '</div>'
+        : '<div class="aviso info">Nada para atualizar — todas as provas já têm escalões definidos.</div>';
+      carregarTorneiosAdmin();
+    }, function (erro) {
+      document.getElementById('resultadoRedetecao').innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function atualizarPrecosLote() {
+    var texto = document.getElementById('txtPrecosLote').value;
+    if (!texto.trim()) return;
+    document.getElementById('resultadoPrecosLote').innerHTML = '<div class="aviso info">A atualizar…</div>';
+    chamarServidor('adminAtualizarPrecos', [chaveAdmin, texto], function (res) {
+      var html = '';
+      if (res.atualizados.length) {
+        html += '<div class="aviso sucesso">Atualizado: ' + res.atualizados.join(' · ') + '</div>';
+      }
+      if (res.naoEncontrados.length) {
+        html += '<div class="aviso erro">Não percebi: ' + res.naoEncontrados.join(' · ') + '</div>';
+      }
+      document.getElementById('resultadoPrecosLote').innerHTML = html || '<div class="aviso info">Nada para atualizar.</div>';
+      if (res.atualizados.length) {
+        document.getElementById('txtPrecosLote').value = '';
+        carregarTorneiosAdmin();
+      }
+    }, function (erro) {
+      document.getElementById('resultadoPrecosLote').innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function carregarTorneiosAdmin() {
+    chamarServidor('adminGetTorneios', [chaveAdmin], desenharTorneiosAdmin, function (erro) {
+      document.getElementById('listaTorneiosAdmin').innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function ordenarTorneiosAdmin() {
+    chamarServidor('adminOrdenarTorneios', [chaveAdmin], function () {
+      carregarTorneiosAdmin();
+    }, function (erro) {
+      alert('Erro a ordenar: ' + erro.message);
+    });
+  }
+
+  // As 5 escalas de "coletivas" (equipas) — 1 e 2 sozinhas, a partir da
+  // 3ª sempre "X equipas ou mais".
+  var ESCALAS_COLETIVAS = [
+    { sufixo: '1', label: '1 equipa', regex: /1\s*equipa[^\d]{0,15}(\d+(?:[.,]\d+)?)/i },
+    { sufixo: '2', label: '2 equipas', regex: /2\s*equipas[^\d]{0,15}(\d+(?:[.,]\d+)?)/i },
+    { sufixo: '3', label: '3 equipas ou mais', regex: /3\s*equipas\s*ou\s*mais[^\d]{0,15}(\d+(?:[.,]\d+)?)/i },
+    { sufixo: '4', label: '4 equipas ou mais', regex: /4\s*equipas\s*ou\s*mais[^\d]{0,15}(\d+(?:[.,]\d+)?)/i },
+    { sufixo: '5', label: '5 equipas ou mais', regex: /5\s*equipas\s*ou\s*mais[^\d]{0,15}(\d+(?:[.,]\d+)?)/i }
+  ];
+
+  // Lê o texto guardado de "Valor Coletivas (por prova)" (ex: "1
+  // equipa-15€, 2 equipas-20€, 3 equipas ou mais-30€") e tenta encontrar o
+  // preço de cada escala — para pré-preencher as caixas ao abrir a prova
+  // na área reservada. Se não encontrar alguma, fica em branco (o admin
+  // escreve à mão).
+  function parseColetivasTexto_(texto) {
+    texto = String(texto || '');
+    var valores = {};
+    ESCALAS_COLETIVAS.forEach(function (item) {
+      var m = texto.match(item.regex);
+      valores[item.sufixo] = m ? m[1].replace(',', '.') : '';
+    });
+    return valores;
+  }
+
+  // Desenha as 5 linhas selecionáveis (1 equipa / 2 equipas / 3, 4 e 5
+  // equipas ou mais), cada uma com caixa de preço — em vez de um único
+  // campo de texto livre. Os PREÇOS escrevem-se à mão e gravam-se todos.
+  // O PISCO não se marca à mão: é a app que o põe, sozinha, na linha que
+  // se aplica ao número de equipas possíveis da prova (em cada escalão,
+  // cada 3 atletas inscritos = 1 equipa; 5 ou mais contam como 5).
+  function blocoColetivas_(idx, valorColetivasAtual, escalaAplicavel, numEquipas) {
+    var v = parseColetivasTexto_(valorColetivasAtual);
+    escalaAplicavel = String(escalaAplicavel || '');
+    numEquipas = Number(numEquipas) || 0;
+    return '<label>Valor coletivas (regulamento)</label>' +
+      '<p class="pequeno" style="margin:0 0 6px;">Equipas possíveis pelas inscrições atuais: <strong>' + numEquipas + '</strong> (3 atletas do mesmo escalão = 1 equipa). O pisco é marcado pela app na linha que se aplica.</p>' +
+      ESCALAS_COLETIVAS.map(function (item) {
+        var valorPreco = v[item.sufixo];
+        var marcado = item.sufixo === escalaAplicavel;
+        return '<div class="coletivas-linha">' +
+          '<input type="checkbox" id="colet-' + item.sufixo + '-' + idx + '" ' + (marcado ? 'checked' : '') + ' disabled>' +
+          '<label for="colet-' + item.sufixo + '-' + idx + '">' + item.label + '</label>' +
+          '<input type="number" step="0.01" id="coletpreco-' + item.sufixo + '-' + idx + '" value="' + valorPreco + '" placeholder="€">' +
+        '</div>';
+      }).join('');
+  }
+
+  // Junta TODOS os preços preenchidos (com ou sem pisco) no mesmo formato
+  // de texto que já era guardado antes (ex: "1 equipa-12€, 2 equipas-13€").
+  function comporColetivasTexto_(idx) {
+    var partes = [];
+    ESCALAS_COLETIVAS.forEach(function (item) {
+      var preco = document.getElementById('coletpreco-' + item.sufixo + '-' + idx).value.trim();
+      if (preco) partes.push(item.label + '-' + preco + '€');
+    });
+    return partes.join(', ');
+  }
+
+  function classeCategoria(cat) { return /distrital/i.test(cat || '') ? 'etiqueta-distrital' : (/nacional/i.test(cat || '') ? 'etiqueta-nacional' : 'etiqueta-aberto'); }
+
+  function formatarDataPT(iso) {
+    if (!iso) return 'Sem data';
+    var partes = iso.split('-');
+    if (partes.length !== 3) return iso;
+    return partes[2] + '/' + partes[1] + '/' + partes[0];
+  }
+
+  function desenharTorneiosAdmin(lista) {
+    var cont = document.getElementById('listaTorneiosAdmin');
+    if (!lista.length) { cont.innerHTML = '<p class="pequeno">Ainda não há provas registadas.</p>'; return; }
+    var html = '';
+    lista.forEach(function (t, idx) {
+      html += '<div class="cartao cartao-torneio' + (t.treinador ? '' : ' sem-treinador') + '" id="cartaoTorneio-' + idx + '">' +
+        (t.fechoISO && new Date(t.fechoISO + 'T23:59:59').getTime() < Date.now() ? '<div class="aviso erro" style="margin:0 0 10px;">Fecho das inscrições já ultrapassado — visível no site, mas bloqueado a novas inscrições.</div>' : '') +
+        '<div class="cartao-cabecalho">' +
+          '<span class="etiqueta ' + classeCategoria(t.categoria) + '">' + (t.categoria || 'Sem categoria') + '</span>' +
+          '<span class="data-prova">' + formatarDataPT(t.dataISO) + '</span>' +
+        '</div>' +
+        '<div class="admin-linha">' +
+          '<div><label>Nome</label><input type="text" id="nome-' + idx + '" value="' + (t.nome || '').replace(/"/g, '&quot;') + '"></div>' +
+          '<div><label>Data</label><input type="date" id="data-' + idx + '" value="' + t.dataISO + '"></div>' +
+        '</div>' +
+        '<div class="admin-linha">' +
+          '<div><label>Categoria</label><input type="text" id="cat-' + idx + '" value="' + (t.categoria || '').replace(/"/g, '&quot;') + '"></div>' +
+          '<div><label>Local</label><input type="text" id="local-' + idx + '" value="' + (t.local || '').replace(/"/g, '&quot;') + '"></div>' +
+        '</div>' +
+        '<div class="admin-linha">' +
+          '<div><label>Categoria (pontos FPTM)</label><input type="text" id="catpontos-' + idx + '" value="' + (t.categoriaPontos || '').replace(/"/g, '&quot;') + '" placeholder="Ex: 1250"></div>' +
+          '<div><label>Data de fim</label><input type="date" id="datafim-' + idx + '" value="' + (t.dataFimISO || '') + '"></div>' +
+        '</div>' +
+        '<div class="admin-linha">' +
+          '<div><label>Fecho das inscrições</label><input type="date" id="fecho-' + idx + '" value="' + (t.fechoISO || '') + '"></div>' +
+          '<div><label>Total das inscrições</label><input type="text" value="' + (t.valorTotalInscricoes || '0.00') + '€" disabled></div>' +
+        '</div>' +
+        '<div class="admin-linha">' +
+          '<div><label>NIB para transferência</label><input type="text" id="nib-' + idx + '" value="' + (t.nib || '').replace(/"/g, '&quot;') + '" placeholder="PT50..."></div>' +
+        '</div>' +
+        '<div class="secao-escaloes">' +
+          blocoColetivas_(idx, t.valorColetivas, t.escalaColetivas, t.numEquipas) +
+        '</div>' +
+        '<div class="secao-escaloes">' +
+          '<label>Escalões desta prova (separados por vírgula)</label>' +
+          '<input type="text" id="escaloes-' + idx + '" value="' + (t.escaloes || '').replace(/"/g, '&quot;') + '" placeholder="Sub-9, Sub-15, Sub-19, Seniores" oninput="desenharCamposPrecos(' + idx + ')">' +
+          '<p class="pequeno" style="margin:8px 0 10px;">Detetados automaticamente do calendário oficial ao importar — corrige aqui se algum vier errado ou em falta.</p>' +
+          '<label>Preço de cada escalão (€)</label>' +
+          '<div class="precos-grid" id="precos-' + idx + '"></div>' +
+        '</div>' +
+        '<div class="secao-escaloes">' +
+          '<label>Regulamento (PDF)</label>' +
+          (t.regulamento
+            ? '<p class="pequeno" style="margin:6px 0;"><a href="' + t.regulamento + '" target="_blank" rel="noopener">Ver regulamento atual ↗</a></p>'
+            : '<p class="pequeno" style="margin:6px 0;">Ainda não foi anexado nenhum regulamento a esta prova.</p>') +
+          '<input type="file" id="regulamento-' + idx + '" accept="application/pdf">' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<button class="secundario" style="margin:8px 0 0; width:auto; flex:1;" onclick="enviarRegulamento(' + idx + ', \'' + t.linha + '\')">' + (t.regulamento ? 'Substituir regulamento' : 'Enviar regulamento') + '</button>' +
+            (t.regulamento ? '<button class="secundario" style="margin:8px 0 0; width:auto; flex:1;" onclick="apagarRegulamento(\'' + t.linha + '\')">Remover</button>' : '') +
+          '</div>' +
+          '<div id="msg-regulamento-' + idx + '"></div>' +
+        '</div>' +
+        '<div class="switch"><input type="checkbox" id="aberto-' + idx + '" ' + (t.aberto ? 'checked' : '') + '> <label style="margin:0;">Aberta para inscrições</label></div>' +
+        '<div class="switch"><input type="checkbox" id="treinador-' + idx + '" ' + (t.treinador ? 'checked' : '') + ' onchange="alternarDestaqueTreinador_(' + idx + ')"> <label style="margin:0;">Treinador atribuído</label></div>' +
+        '<div class="rodape-cartao">' +
+          '<button class="principal" id="btn-guardar-' + idx + '" onclick="guardarTorneioAdmin(' + idx + ', \'' + t.linha + '\', \'' + (t.id || '').replace(/'/g, '') + '\', \'' + (t.fonte || 'Manual').replace(/'/g, '') + '\')">Guardar</button>' +
+          '<button class="secundario" onclick="apagarTorneioAdmin(' + t.linha + ')">Apagar</button>' +
+        '</div>' +
+        '<div id="msg-torneio-' + idx + '"></div>' +
+      '</div>';
+    });
+    cont.innerHTML = html;
+    lista.forEach(function (t, idx) { desenharCamposPrecos(idx, t.precos); });
+
+    // Depois de gravar, a lista é redesenhada: a confirmação volta a
+    // aparecer no cartão da prova gravada (procurada pelo ID, porque a
+    // ordenação por data pode tê-la mudado de lugar).
+    if (ULTIMA_GRAVACAO) {
+      var g = ULTIMA_GRAVACAO;
+      ULTIMA_GRAVACAO = null;
+      lista.forEach(function (t, idx) {
+        if (String(t.id) !== String(g.id)) return;
+        var el = document.getElementById('msg-torneio-' + idx);
+        if (el) el.innerHTML = g.html;
+        var cartao = document.getElementById('cartaoTorneio-' + idx);
+        if (cartao && cartao.scrollIntoView) cartao.scrollIntoView({ block: 'center' });
+      });
+    }
+  }
+
+  // Aviso fixo no fundo do ecrã, visível mesmo sem fazer scroll.
+  var temporizadorAviso = null;
+  function mostrarAvisoFixo(texto, erro) {
+    var el = document.getElementById('avisoFixo');
+    el.textContent = texto;
+    el.className = 'aviso-fixo' + (erro ? ' erro' : '');
+    el.hidden = false;
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(function () { el.hidden = true; }, erro ? 9000 : 5000);
+  }
+
+  // Liga/desliga o fundo de destaque do cartão logo ao clicar na caixa
+  // "Treinador atribuído", sem ser preciso gravar primeiro para ver.
+  function alternarDestaqueTreinador_(idx) {
+    var marcado = document.getElementById('treinador-' + idx).checked;
+    document.getElementById('cartaoTorneio-' + idx).classList.toggle('sem-treinador', !marcado);
+  }
+
+  // Gera um id de campo estável a partir do nome do escalão (para os
+  // inputs de preço por escalão).
+  function slugEscalao_(nome) {
+    return String(nome).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_');
+  }
+
+  // Junta os nomes dos escalões (do campo de texto) com os preços
+  // guardados, por posição — se só houver um preço guardado, esse valor
+  // único aplica-se a todos os escalões (mesma lógica do servidor).
+  function zipEscaloesPrecos_(escaloesTexto, precosTexto) {
+    var nomes = String(escaloesTexto || '').split(',').map(function (s) { return s.trim(); }).filter(String);
+    var precosBrutos = String(precosTexto || '').split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+    var precos;
+    if (precosBrutos.length === nomes.length) {
+      precos = precosBrutos;
+    } else {
+      var unico = precosBrutos.length ? precosBrutos[0] : '0';
+      precos = nomes.map(function () { return unico; });
+    }
+    return nomes.map(function (nome, i) { return { nome: nome, preco: precos[i] || '0' }; });
+  }
+
+  // (Re)desenha os campos de preço por escalão de uma prova, a partir do
+  // texto atual do campo de escalões. Se precosTextoInicial não for
+  // indicado, tenta preservar os valores já escritos nos campos atuais
+  // (por posição), para não se perderem ao corrigir o texto dos escalões.
+  function desenharCamposPrecos(idx, precosTextoInicial) {
+    var escaloesTexto = document.getElementById('escaloes-' + idx).value;
+    var cont = document.getElementById('precos-' + idx);
+    if (!cont) return;
+    var precosTexto = precosTextoInicial;
+    if (precosTexto === undefined) {
+      var atuais = cont.querySelectorAll('input.preco-escalao');
+      precosTexto = atuais.length ? Array.prototype.map.call(atuais, function (inp) { return inp.value || '0'; }).join(',') : '';
+    }
+    var pares = zipEscaloesPrecos_(escaloesTexto, precosTexto);
+    cont.innerHTML = pares.length
+      ? pares.map(function (p) {
+          return '<div class="campo-preco-esc"><label>' + p.nome.replace(/</g, '&lt;') + '</label><input type="number" step="0.01" class="preco-escalao" id="preco-' + idx + '-' + slugEscalao_(p.nome) + '" value="' + p.preco + '"></div>';
+        }).join('')
+      : '<p class="pequeno">Define os escalões desta prova para poderes indicar o preço de cada um.</p>';
+  }
+
+  function lerPrecosParaGuardar_(idx) {
+    var inputs = document.querySelectorAll('#precos-' + idx + ' input.preco-escalao');
+    return Array.prototype.map.call(inputs, function (inp) { return (Number(inp.value) || 0).toString(); }).join(',');
+  }
+
+  function novoTorneioEmBranco() {
+    var cont = document.getElementById('listaTorneiosAdmin');
+    var idx = 'novo';
+    var html = '<div class="cartao cartao-torneio sem-treinador" id="cartaoTorneio-' + idx + '">' +
+      '<div class="cartao-cabecalho"><span class="etiqueta etiqueta-aberto">Nova prova</span></div>' +
+      '<div class="admin-linha">' +
+        '<div><label>Nome</label><input type="text" id="nome-' + idx + '" placeholder="Nome da prova"></div>' +
+        '<div><label>Data</label><input type="date" id="data-' + idx + '"></div>' +
+      '</div>' +
+      '<div class="admin-linha">' +
+        '<div><label>Categoria</label><input type="text" id="cat-' + idx + '" placeholder="Torneio Aberto / Campeonato Nacional"></div>' +
+        '<div><label>Local</label><input type="text" id="local-' + idx + '"></div>' +
+      '</div>' +
+      '<div class="admin-linha">' +
+        '<div><label>Categoria (pontos FPTM)</label><input type="text" id="catpontos-' + idx + '" placeholder="Ex: 1250"></div>' +
+        '<div><label>Data de fim</label><input type="date" id="datafim-' + idx + '"></div>' +
+      '</div>' +
+      '<div class="admin-linha">' +
+        '<div><label>Fecho das inscrições</label><input type="date" id="fecho-' + idx + '"></div>' +
+      '</div>' +
+      '<div class="admin-linha">' +
+        '<div><label>NIB para transferência</label><input type="text" id="nib-' + idx + '" placeholder="PT50..."></div>' +
+      '</div>' +
+      '<div class="secao-escaloes">' +
+        blocoColetivas_(idx, '', '', 0) +
+      '</div>' +
+      '<div class="secao-escaloes">' +
+        '<label>Escalões desta prova (separados por vírgula)</label>' +
+        '<input type="text" id="escaloes-' + idx + '" placeholder="Sub-9, Sub-15, Sub-19, Seniores" oninput="desenharCamposPrecos(\'' + idx + '\')">' +
+        '<label>Preço de cada escalão (€)</label>' +
+        '<div class="precos-grid" id="precos-' + idx + '"></div>' +
+      '</div>' +
+      '<div class="secao-escaloes">' +
+        '<label>Regulamento (PDF)</label>' +
+        '<p class="pequeno" style="margin:6px 0;">Grava a prova primeiro — depois volta aqui para anexares o regulamento.</p>' +
+      '</div>' +
+      '<div class="switch"><input type="checkbox" id="aberto-' + idx + '"> <label style="margin:0;">Aberta para inscrições</label></div>' +
+      '<div class="switch"><input type="checkbox" id="treinador-' + idx + '" onchange="alternarDestaqueTreinador_(\'' + idx + '\')"> <label style="margin:0;">Treinador atribuído</label></div>' +
+      '<div class="rodape-cartao"><button class="principal" id="btn-guardar-' + idx + '" onclick="guardarTorneioAdmin(\'' + idx + '\', \'\', \'\', \'Manual\')">Guardar nova prova</button></div>' +
+      '<div id="msg-torneio-' + idx + '"></div>' +
+    '</div>';
+    cont.insertAdjacentHTML('afterbegin', html);
+    desenharCamposPrecos(idx, '');
+  }
+
+  function guardarTorneioAdmin(idx, linha, id, fonte) {
+    var torneio = {
+      linha: linha || '',
+      id: id || '',
+      nome: document.getElementById('nome-' + idx).value.trim(),
+      dataISO: document.getElementById('data-' + idx).value,
+      dataFimISO: document.getElementById('datafim-' + idx).value,
+      fechoISO: document.getElementById('fecho-' + idx).value,
+      categoria: document.getElementById('cat-' + idx).value.trim(),
+      categoriaPontos: document.getElementById('catpontos-' + idx).value.trim(),
+      local: document.getElementById('local-' + idx).value.trim(),
+      aberto: document.getElementById('aberto-' + idx).checked,
+      treinador: document.getElementById('treinador-' + idx).checked,
+      escaloes: document.getElementById('escaloes-' + idx).value.trim(),
+      precos: lerPrecosParaGuardar_(idx),
+      valorColetivas: comporColetivasTexto_(idx),
+      nib: document.getElementById('nib-' + idx).value.trim(),
+      fonte: fonte
+    };
+
+    var btn = document.getElementById('btn-guardar-' + idx);
+    var textoBotao = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'A gravar…'; }
+    document.getElementById('msg-torneio-' + idx).innerHTML = '<div class="aviso info">A gravar…</div>';
+
+    chamarServidor('adminGuardarTorneio', [chaveAdmin, torneio], function (res) {
+      res = res || {};
+      // Confirma que os valores das equipas que escreveste são os que
+      // ficaram mesmo na folha.
+      var enviadas = parseColetivasTexto_(torneio.valorColetivas);
+      var gravadas = parseColetivasTexto_(res.valorColetivas);
+      var coletivasOk = ESCALAS_COLETIVAS.every(function (item) {
+        return String(enviadas[item.sufixo]) === String(gravadas[item.sufixo]);
+      });
+
+      var linhas = ['<strong>Gravado às ' + (res.hora || '') + '.</strong>'];
+      if (res.valorColetivas) {
+        linhas.push('Valores das equipas na folha: ' + res.valorColetivas + '.');
+        linhas.push(res.coletivasAplicavel
+          ? 'Aplica-se agora: ' + res.coletivasAplicavel + ' (' + res.numEquipas + ' equipa(s) possível(eis)).'
+          : 'Ainda sem equipas possíveis (são precisos 3 atletas inscritos no mesmo escalão).');
+      }
+      var html = coletivasOk
+        ? '<div class="aviso sucesso">' + linhas.join('<br>') + '</div>'
+        : '<div class="aviso erro">A prova foi gravada, mas os valores das equipas na folha não correspondem ao que escreveste (' + (res.valorColetivas || 'vazio') + '). Confirma o cabeçalho "Valor Coletivas (por prova)" na folha "Torneios".</div>';
+
+      ULTIMA_GRAVACAO = { id: res.id, html: html };
+      mostrarAvisoFixo(coletivasOk ? 'Gravado: ' + (res.nome || torneio.nome) : 'Gravado com problema nos valores das equipas', !coletivasOk);
+      carregarTorneiosAdmin();
+    }, function (erro) {
+      if (btn) { btn.disabled = false; btn.textContent = textoBotao; }
+      document.getElementById('msg-torneio-' + idx).innerHTML = '<div class="aviso erro">Não foi gravado: ' + erro.message + '</div>';
+      mostrarAvisoFixo('Não foi gravado. Vê a mensagem no cartão da prova.', true);
+    });
+  }
+
+  function apagarTorneioAdmin(linha) {
+    if (!confirm('Apagar esta prova? Esta ação não pode ser desfeita.')) return;
+    chamarServidor('adminApagarTorneio', [chaveAdmin, linha], carregarTorneiosAdmin, function (erro) {
+      alert('Erro ao apagar: ' + erro.message);
+    });
+  }
+
+  // Envia (ou substitui) o PDF do regulamento de uma prova. Lê o ficheiro
+  // no browser e converte para base64 (FileReader), porque o
+  // google.script.run não aceita ficheiros diretamente — só texto/JSON.
+  var TAMANHO_MAX_REGULAMENTO = 8 * 1024 * 1024; // 8MB
+  function enviarRegulamento(idx, linha) {
+    var input = document.getElementById('regulamento-' + idx);
+    var msgEl = document.getElementById('msg-regulamento-' + idx);
+    if (!linha) {
+      msgEl.innerHTML = '<div class="aviso erro">Grava a prova primeiro, depois anexa o regulamento.</div>';
+      return;
+    }
+    if (!input || !input.files || !input.files.length) {
+      msgEl.innerHTML = '<div class="aviso erro">Escolhe um ficheiro PDF.</div>';
+      return;
+    }
+    var ficheiro = input.files[0];
+    if (ficheiro.type && ficheiro.type !== 'application/pdf' && !/\.pdf$/i.test(ficheiro.name)) {
+      msgEl.innerHTML = '<div class="aviso erro">Tem de ser um ficheiro PDF.</div>';
+      return;
+    }
+    if (ficheiro.size > TAMANHO_MAX_REGULAMENTO) {
+      msgEl.innerHTML = '<div class="aviso erro">Ficheiro demasiado grande (máx. 8MB).</div>';
+      return;
+    }
+
+    msgEl.innerHTML = '<div class="aviso info">A enviar…</div>';
+    var leitor = new FileReader();
+    leitor.onload = function () {
+      var base64 = String(leitor.result).split(',')[1];
+      chamarServidor('adminGuardarRegulamento', [chaveAdmin, linha, base64, ficheiro.name], function (resultado) {
+        msgEl.innerHTML = '<div class="aviso sucesso">Regulamento gravado.</div>';
+        if (resultado && resultado.nibDetetado) {
+          alert('Regulamento gravado. NIB detetado automaticamente no PDF: ' + resultado.nibDetetado + ' — já está preenchido, confirma se está certo.');
+        } else {
+          alert('Regulamento gravado. Não foi possível detetar o NIB automaticamente neste PDF — escreve-o à mão no campo "NIB para transferência", se precisares.');
+        }
+        carregarTorneiosAdmin();
+      }, function (erro) {
+        msgEl.innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+      }, 45000); // ficheiros demoram mais do que os 15s por omissão
+    };
+    leitor.onerror = function () {
+      msgEl.innerHTML = '<div class="aviso erro">Não foi possível ler o ficheiro.</div>';
+    };
+    leitor.readAsDataURL(ficheiro);
+  }
+
+  function apagarRegulamento(linha) {
+    if (!confirm('Remover o regulamento desta prova? O ficheiro fica na pasta do Drive, só o link é removido daqui.')) return;
+    chamarServidor('adminApagarRegulamento', [chaveAdmin, linha], function () {
+      carregarTorneiosAdmin();
+    }, function (erro) {
+      alert('Erro a remover: ' + erro.message);
+    });
+  }
+
+  function carregarInscricoesAdmin() {
+    chamarServidor('adminGetInscricoes', [chaveAdmin], function (lista) {
+      var cont = document.getElementById('listaInscricoesAdmin');
+      if (!lista.length) { cont.innerHTML = '<p class="pequeno">Ainda não há inscrições.</p>'; return; }
+      var html = '<div class="cartao" style="overflow-x:auto;"><table><tr><th>Data</th><th>Atleta</th><th>Prova</th><th>Escalões</th><th>Total</th><th></th></tr>';
+      lista.forEach(function (r) {
+        html += '<tr><td>' + r.timestamp + '</td><td>' + r.nome + '</td><td>' + r.torneio + '</td><td>' + r.escaloes + '</td><td>' + r.total + '€</td>' +
+          '<td><button class="secundario" style="margin:0; width:auto; padding:4px 10px; font-size:.75rem;" onclick="apagarInscricaoAdmin(' + r.linha + ', this)">Retirar</button></td></tr>';
+      });
+      html += '</table></div>';
+      cont.innerHTML = html;
+    }, function (erro) {
+      document.getElementById('listaInscricoesAdmin').innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  function apagarInscricaoAdmin(linha, botao) {
+    if (!confirm('Retirar esta inscrição? Não é possível recuperar depois.')) return;
+    botao.disabled = true;
+    chamarServidor('adminApagarInscricao', [chaveAdmin, linha], function () {
+      carregarInscricoesAdmin();
+    }, function (erro) {
+      alert('Erro a retirar: ' + erro.message);
+      botao.disabled = false;
+    });
+  }
+
+  function ordenarInscricoesAdmin() {
+    document.getElementById('resultadoOrdenarInscricoes').innerHTML = '<div class="aviso info">A ordenar…</div>';
+    chamarServidor('adminOrdenarInscricoes', [chaveAdmin], function () {
+      document.getElementById('resultadoOrdenarInscricoes').innerHTML = '<div class="aviso sucesso">Inscrições ordenadas por torneio.</div>';
+      carregarInscricoesAdmin();
+    }, function (erro) {
+      document.getElementById('resultadoOrdenarInscricoes').innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
+    });
+  }
+
+  // =============== sugestões de nomes (folha "Atletas") ===============
+  // A lista também serve para VALIDAR o nome no formulário de inscrição —
+  // só se pode gravar uma inscrição com um nome que esteja aqui (ver
+  // nomeAtletaValido_). Isto é só a camada de conforto no ecrã; o
+  // servidor valida sempre outra vez, à mesma lista, antes de gravar.
+  var ATLETAS = [];
+  function carregarAtletas() {
+    chamarServidor('getAtletas', [], function (lista) {
+      ATLETAS = lista || [];
+      var opcoes = ATLETAS.map(function (nome) {
+        return '<option value="' + String(nome).replace(/"/g, '&quot;') + '">';
+      }).join('');
+      document.getElementById('listaAtletas').innerHTML = opcoes;
+    }, function () {
+      // Se isto falhar, ATLETAS fica vazia e, por segurança, nenhum nome
+      // passa na validação — tenta atualizar a página.
+    });
+  }
+
+  function normalizarNome_(texto) {
+    return String(texto || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  function nomeAtletaValido_(nome) {
+    var alvo = normalizarNome_(nome);
+    if (!alvo) return false;
+    return ATLETAS.some(function (a) { return normalizarNome_(a) === alvo; });
+  }
+
+  // =============== arranque ===============
+  carregarTorneios();
+  carregarAtletas();
+</script>
+</body>
+</html>
