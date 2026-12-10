@@ -380,7 +380,11 @@ function listaAtletasInscritosTexto_(nomeTorneio) {
     var nome = String(row[cols.nome - 1] || '').trim();
     if (!nome) return;
     var escaloes = String(row[cols.escaloes - 1] || '').trim();
-    nomes.push(escaloes ? nome + ' (' + escaloes + ')' : nome);
+    var pares = [];
+    if (cols.par && String(row[cols.par - 1] || '').trim()) pares.push('par: ' + String(row[cols.par - 1]).trim());
+    if (cols.parMistos && String(row[cols.parMistos - 1] || '').trim()) pares.push('mistos: ' + String(row[cols.parMistos - 1]).trim());
+    var extra = [escaloes].concat(pares).filter(String).join('; ');
+    nomes.push(extra ? nome + ' (' + extra + ')' : nome);
   });
   return nomes.length ? (nomes.length + ' atleta(s): ' + nomes.join(', ')) : 'Sem inscrições nesta prova.';
 }
@@ -738,8 +742,35 @@ function colunasInscricoes_(sheet) {
     precos: obrigatoria('Preços'),
     total: obrigatoria('Total (€)'),
     prazo: colunaPorCabecalho_(sheet, 'Prazo Interno de Pagamento (-2 dias)'),
-    coletivas: colunaPorCabecalho_(sheet, 'Valor Coletivas')
+    coletivas: colunaPorCabecalho_(sheet, 'Valor Coletivas'),
+    par: colunaPorCabecalho_(sheet, COLUNA_PAR),
+    parMistos: colunaPorCabecalho_(sheet, COLUNA_PAR_MISTOS)
   };
+}
+
+// ---------- Provas de pares (distritais e nacionais) ----------
+// Numa prova de pares o atleta escreve à mão o nome do seu par: um para
+// pares masculinos/femininos e outro para pares mistos. Ficam em duas
+// colunas da folha "Inscrições", criadas sozinhas na primeira vez.
+var COLUNA_PAR = 'Par';
+var COLUNA_PAR_MISTOS = 'Par Mistos';
+
+// Uma prova é de pares se o nome tiver a palavra "pares" (ex.: "ATMP —
+// Pares e Pares mistos", "Campeonato Nacional Pares Jovens").
+function eProvaPares_(nomeProva) {
+  return /\bpares\b/i.test(String(nomeProva || ''));
+}
+
+function garantirColunaInscricoes_(sheet, cabecalho) {
+  var c = colunaPorCabecalho_(sheet, cabecalho);
+  if (c) return c;
+  c = sheet.getLastColumn() + 1;
+  sheet.getRange(1, c).setValue(cabecalho);
+  return c;
+}
+
+function limparNomePar_(texto) {
+  return String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 100);
 }
 
 // Recalcula e grava (como valores, não fórmulas) o prazo interno de
@@ -927,6 +958,7 @@ function getTorneiosAbertos() {
       regulamento: String(row[13] || ''),
       valorColetivas: idxColetivas === -1 ? '' : textoColetivasAplicavel_(row[idxColetivas], mapaEquipas[nomeNormalizado]),
       nib: idxNib === -1 ? '' : String(row[idxNib] || ''),
+      pares: eProvaPares_(row[1]),
       valorTotalInscricoes: (mapaTotais[nomeNormalizado] || 0).toFixed(2)
     });
   }
@@ -953,7 +985,9 @@ function getMinhaInscricao(nomeAtleta, torneioNome) {
         torneio: row[cols.torneio - 1],
         escaloes: String(row[cols.escaloes - 1] || '').split(',').map(function (s) { return s.trim(); }).filter(String),
         precos: String(row[cols.precos - 1] || '').split(',').map(function (s) { return s.trim(); }).filter(String),
-        total: row[cols.total - 1]
+        total: row[cols.total - 1],
+        par: cols.par ? String(row[cols.par - 1] || '') : '',
+        parMistos: cols.parMistos ? String(row[cols.parMistos - 1] || '') : ''
       };
     }
   }
@@ -997,6 +1031,14 @@ function guardarInscricao(payload) {
   var existente = getMinhaInscricao(nomeAtleta, nomeTorneio);
 
   var selecionados = (payload.escaloesSelecionados || []).slice(0, MAX_ESCALOES_POR_TORNEIO);
+
+  // Provas de pares: é obrigatório escrever o nome de pelo menos um par.
+  var provaPares = eProvaPares_(nomeTorneio);
+  var par = provaPares ? limparNomePar_(payload.par) : '';
+  var parMistos = provaPares ? limparNomePar_(payload.parMistos) : '';
+  if (provaPares && selecionados.length > 0 && !par && !parMistos) {
+    throw new Error('Nesta prova de pares, escreve o nome do teu par (pares masculinos/femininos, pares mistos, ou os dois).');
+  }
 
   // Sem escalões selecionados: só faz sentido se já havia uma inscrição
   // (o atleta está a desistir) — nesse caso a linha sai mesmo da folha.
@@ -1062,6 +1104,10 @@ function guardarInscricao(payload) {
     inscricoesSheet.getRange(linhaEscrita, cols.escaloes).setValue(escaloesFinais.join(', '));
     inscricoesSheet.getRange(linhaEscrita, cols.precos).setValue(precosFinais.join(', '));
     inscricoesSheet.getRange(linhaEscrita, cols.total).setValue(total.toFixed(2));
+    if (provaPares) {
+      inscricoesSheet.getRange(linhaEscrita, garantirColunaInscricoes_(inscricoesSheet, COLUNA_PAR)).setValue(par);
+      inscricoesSheet.getRange(linhaEscrita, garantirColunaInscricoes_(inscricoesSheet, COLUNA_PAR_MISTOS)).setValue(parMistos);
+    }
 
     if (!existente) {
       estenderFormulasInscricao_(linhaEscrita);
@@ -1184,7 +1230,12 @@ function getInscritosPorTorneio(nomeTorneio) {
     if (normalizar_(row[cols.torneio - 1]) !== alvo) return;
     var nome = String(row[cols.nome - 1] || '').trim();
     if (!nome) return;
-    out.push({ nome: nome, escaloes: String(row[cols.escaloes - 1] || '').trim() });
+    out.push({
+      nome: nome,
+      escaloes: String(row[cols.escaloes - 1] || '').trim(),
+      par: cols.par ? String(row[cols.par - 1] || '').trim() : '',
+      parMistos: cols.parMistos ? String(row[cols.parMistos - 1] || '').trim() : ''
+    });
   });
   out.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt'); });
   return out;
@@ -1238,6 +1289,8 @@ function getInscricoesPorNome(nomeAtleta) {
       escaloes: String(row[cols.escaloes - 1] || '').split(',').map(function (s) { return s.trim(); }).filter(String),
       precos: String(row[cols.precos - 1] || '').split(',').map(function (s) { return s.trim(); }).filter(String),
       total: row[cols.total - 1],
+      par: cols.par ? String(row[cols.par - 1] || '') : '',
+      parMistos: cols.parMistos ? String(row[cols.parMistos - 1] || '') : '',
       timestamp: row[cols.dataHora - 1] instanceof Date ? Utilities.formatDate(row[cols.dataHora - 1], 'Europe/Lisbon', 'dd/MM/yyyy HH:mm') : String(row[cols.dataHora - 1])
     });
   }
@@ -1686,10 +1739,46 @@ function adminGetInscricoes(key) {
       torneio: row[cols.torneio - 1],
       escaloes: row[cols.escaloes - 1],
       precos: row[cols.precos - 1],
-      total: row[cols.total - 1]
+      total: row[cols.total - 1],
+      par: cols.par ? String(row[cols.par - 1] || '') : '',
+      parMistos: cols.parMistos ? String(row[cols.parMistos - 1] || '') : ''
     });
   }
   return out;
+}
+
+// Corre UMA vez, à mão, no editor Apps Script (escolhe
+// acrescentarTorneioMachico e clica Executar). Acrescenta à folha
+// "Torneios" o 8.º Torneio "Município de Machico/Duarte Spínola" se ainda
+// lá não estiver. Entra FECHADO: define os escalões e os preços na área
+// reservada e marca "Aberta para inscrições" para aparecer no site.
+// Sem treinador, entra também na votação dos treinadores.
+function acrescentarTorneioMachico() {
+  var nome = '8.º Torneio "Município de Machico/Duarte Spínola"';
+  var sheet = getSheet_(SHEET_TORNEIOS);
+  var dados = sheet.getDataRange().getValues();
+  for (var i = 1; i < dados.length; i++) {
+    if (/machico/i.test(String(dados[i][1]))) {
+      return 'Já existe na linha ' + (i + 1) + ': "' + dados[i][1] + '" (aberta: ' + (estaAberto_(dados[i][5]) ? 'sim' : 'não') +
+        ', treinador: ' + (estaAberto_(dados[i][11]) ? 'sim' : 'não') + '). Não acrescentei outra.';
+    }
+  }
+  sheet.appendRow([
+    'T' + Utilities.getUuid().slice(0, 8),
+    nome,
+    new Date(2027, 0, 23),
+    'Torneio Aberto',
+    'Pavilhão Gimnodesportivo do Caniço',
+    false,
+    '', '',
+    '800',
+    new Date(2027, 0, 24),
+    'Manual',
+    false,
+    ''
+  ]);
+  ordenarTorneiosPorData_();
+  return 'Acrescentado: ' + nome + ' (23–24/01/2027). Está fechado: define escalões e preços na área reservada e abre-o.';
 }
 
 // Retira (apaga) uma inscrição — para quando um atleta desiste de uma

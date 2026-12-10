@@ -273,6 +273,15 @@
       <div id="avisoNomeInvalidoDet"></div>
       <div id="avisoExistenteDet"></div>
 
+      <div id="detParesWrap" hidden style="margin-top:22px;">
+        <p class="detLabel">Prova de pares: nome do teu par</p>
+        <label for="detPar">Par — pares masculinos ou femininos</label>
+        <input type="text" id="detPar" placeholder="Nome e apelido do par" autocomplete="off" maxlength="100" oninput="atualizarResumoDet()">
+        <label for="detParMistos">Par — pares mistos</label>
+        <input type="text" id="detParMistos" placeholder="Nome e apelido do par" autocomplete="off" maxlength="100" oninput="atualizarResumoDet()">
+        <p class="pequeno" style="margin:8px 0 0;">Preenche pelo menos um. Se só jogares uma das provas, deixa a outra em branco.</p>
+      </div>
+
       <div id="detEscaloesWrap" style="margin-top:22px;">
         <p class="detLabel">Escolhe até 2 escalões</p>
         <div id="detEscaloes" class="esc-lista"></div>
@@ -372,7 +381,7 @@
 
   <div id="avisoFixo" class="aviso-fixo" role="status" aria-live="polite" hidden></div>
 
-  <footer>Ala de Nun'Álvares de Gondomar — dados geridos na Google Sheet central. Fonte das provas: calendário oficial FPTM.</footer>
+  <footer>Ala de Nun'Álvares de Gondomar — dados geridos na Google Sheet central. Fonte das provas: calendário oficial FPTM. · Versão 10/12/2026</footer>
 </div>
 
 <script>
@@ -462,6 +471,8 @@
           (r.fecho ? '<p class="pequeno" style="margin:4px 0; color:var(--muted);">Fecho das inscrições: ' + r.fecho + '</p>' : '') +
           '<p class="pequeno" style="margin:4px 0;">Atleta: <strong>' + r.nome + '</strong></p>' +
           '<p class="pequeno" style="margin:4px 0;">Escalão(ões): ' + (r.escaloes.join(', ') || '—') + '</p>' +
+          (r.par ? '<p class="pequeno" style="margin:4px 0;">Par (masc./fem.): ' + escV(r.par) + '</p>' : '') +
+          (r.parMistos ? '<p class="pequeno" style="margin:4px 0;">Par (mistos): ' + escV(r.parMistos) + '</p>' : '') +
           '<p class="pequeno" style="margin:4px 0;">Preço: ' + (r.precos.join(', ') || '—') + ' · Total: ' + r.total + '€</p>' +
           '<p class="pequeno" style="margin:4px 0; color:var(--muted);">Inscrito em ' + r.timestamp + '</p>' +
           (r.regulamento ? '<a class="secundario" style="margin-top:8px;" href="' + r.regulamento + '" target="_blank" rel="noopener">📄 Ver regulamento (PDF)</a>' : '') +
@@ -518,7 +529,9 @@
       if (!lista.length) { cont.innerHTML = '<p class="pequeno">Sem inscrições nesta prova.</p>'; return; }
       cont.innerHTML = '<p class="pequeno" style="margin-top:10px;"><strong>' + lista.length + '</strong> atleta(s) inscrito(s):</p>' +
         '<ul style="margin:6px 0 0; padding-left:20px;">' +
-          lista.map(function (r) { return '<li class="pequeno">' + r.nome + ' — ' + (r.escaloes || '—') + '</li>'; }).join('') +
+          lista.map(function (r) {
+            return '<li class="pequeno">' + escV(r.nome) + ' — ' + escV(r.escaloes || '—') + textoPares_(r) + '</li>';
+          }).join('') +
         '</ul>';
     }, function (erro) {
       cont.innerHTML = '<div class="aviso erro">' + erro.message + '</div>';
@@ -562,6 +575,11 @@
     document.getElementById('detNome').value = '';
     document.getElementById('detMsg').innerHTML = '';
     document.getElementById('avisoExistenteDet').innerHTML = '';
+    document.getElementById('detPar').value = '';
+    document.getElementById('detParMistos').value = '';
+    document.getElementById('detParesWrap').hidden = !provaAtual.pares;
+    document.getElementById('detPar').disabled = !!provaAtual.encerrado;
+    document.getElementById('detParMistos').disabled = !!provaAtual.encerrado;
 
     var pillEl = document.getElementById('detPill');
     var cc = categoriaClasse(provaAtual.categoria);
@@ -640,6 +658,10 @@
       inscricaoExistente = existente;
       if (existente) {
         escolhidos = existente.escaloes.slice();
+        if (provaAtual.pares) {
+          document.getElementById('detPar').value = existente.par || '';
+          document.getElementById('detParMistos').value = existente.parMistos || '';
+        }
         document.getElementById('avisoExistenteDet').innerHTML =
           '<div class="aviso info">Já existe uma inscrição tua nesta prova. Corrige abaixo e grava — não cria uma segunda inscrição.</div>';
       } else {
@@ -699,7 +721,9 @@
     var nomeValido = nomeCompleto && nomeAtletaValido_(nome);
     var bloqueado = provaAtual && provaAtual.encerrado;
 
-    document.getElementById('btnGravarDet').disabled = !!bloqueado || !nomeValido || !(escolhidos.length > 0 || podeRetirar);
+    // Provas de pares: é preciso pelo menos o nome de um par para gravar.
+    var faltaPar = !!(provaAtual && provaAtual.pares) && escolhidos.length > 0 && !temNomePar_();
+    document.getElementById('btnGravarDet').disabled = !!bloqueado || !nomeValido || faltaPar || !(escolhidos.length > 0 || podeRetirar);
     document.getElementById('btnGravarDet').innerText = podeRetirar ? 'Retirar inscrição' : (inscricaoExistente ? 'Guardar alterações' : 'Gravar inscrição');
 
     var elAvisoNome = document.getElementById('avisoNomeInvalidoDet');
@@ -717,12 +741,19 @@
     if (!nomeAtletaValido_(nome)) { msg.innerHTML = '<p class="msg-erro">Esse nome não está na lista de atletas da Ala.</p>'; return; }
     var aRetirar = escolhidos.length === 0 && !!inscricaoExistente;
     if (escolhidos.length === 0 && !aRetirar) { msg.innerHTML = '<p class="msg-erro">Escolhe pelo menos um escalão.</p>'; return; }
+    if (provaAtual.pares && !aRetirar && !temNomePar_()) { msg.innerHTML = '<p class="msg-erro">Escreve o nome do teu par (pares masculinos/femininos, pares mistos, ou os dois).</p>'; return; }
 
     var btn = document.getElementById('btnGravarDet');
     btn.disabled = true;
     btn.innerText = aRetirar ? 'A retirar…' : 'A gravar…';
 
-    chamarServidor('guardarInscricao', [{ nomeAtleta: nome, torneioId: provaAtual.id, escaloesSelecionados: escolhidos }], function (res) {
+    chamarServidor('guardarInscricao', [{
+      nomeAtleta: nome,
+      torneioId: provaAtual.id,
+      escaloesSelecionados: escolhidos,
+      par: document.getElementById('detPar').value.trim(),
+      parMistos: document.getElementById('detParMistos').value.trim()
+    }], function (res) {
       if (res.removido) {
         msg.innerHTML = '<p class="msg-ok">Inscrição retirada.</p>';
         inscricaoExistente = null;
@@ -742,6 +773,19 @@
   }
 
   document.getElementById('detNome').addEventListener('input', atualizarResumoDet);
+
+  // =============== provas de pares ===============
+  function temNomePar_() {
+    return !!(document.getElementById('detPar').value.trim() || document.getElementById('detParMistos').value.trim());
+  }
+
+  // Texto curto com os pares de uma inscrição, para as listas.
+  function textoPares_(r) {
+    var p = [];
+    if (r && r.par) p.push('par: ' + escV(r.par));
+    if (r && r.parMistos) p.push('mistos: ' + escV(r.parMistos));
+    return p.length ? ' (' + p.join('; ') + ')' : '';
+  }
 
   // =============== votação dos treinadores ===============
   // Pública (sem chave): cada treinador escolhe o seu nome e vota Sim ou
@@ -1299,7 +1343,7 @@
       if (!lista.length) { cont.innerHTML = '<p class="pequeno">Ainda não há inscrições.</p>'; return; }
       var html = '<div class="cartao" style="overflow-x:auto;"><table><tr><th>Data</th><th>Atleta</th><th>Prova</th><th>Escalões</th><th>Total</th><th></th></tr>';
       lista.forEach(function (r) {
-        html += '<tr><td>' + r.timestamp + '</td><td>' + r.nome + '</td><td>' + r.torneio + '</td><td>' + r.escaloes + '</td><td>' + r.total + '€</td>' +
+        html += '<tr><td>' + r.timestamp + '</td><td>' + r.nome + '</td><td>' + r.torneio + '</td><td>' + r.escaloes + textoPares_(r) + '</td><td>' + r.total + '€</td>' +
           '<td><button class="secundario" style="margin:0; width:auto; padding:4px 10px; font-size:.75rem;" onclick="apagarInscricaoAdmin(' + r.linha + ', this)">Retirar</button></td></tr>';
       });
       html += '</table></div>';
